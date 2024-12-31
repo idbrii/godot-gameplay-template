@@ -19,8 +19,8 @@ config/windows_native_icon="res://icon.ico"
 
 [autoload]
 
-DebugDraw2D="*res://addons/debugdraw2d/DebugDraw2D.gd"
 Broadcast="*res://code/game/broadcast.gd"
+DebugDraw2D="*res://addons/debugdraw2d/DebugDraw2D.gd"
 
 [display]
 
@@ -30,7 +30,7 @@ window/size/height=1080
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/toggle-external-editor/plugin.cfg")
+enabled=PackedStringArray("res://addons/debugdraw2d/plugin.cfg", "res://addons/toggle-external-editor/plugin.cfg")
 
 [importer_defaults]
 
