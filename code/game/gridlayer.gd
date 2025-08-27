@@ -1,0 +1,124 @@
+extends TileMapLayer
+
+
+enum GroundType {
+    EMPTY,
+    SOLID,
+}
+
+# Map GroundType to the tile id in our TileSet.
+var ground_to_tile = {
+    GroundType.EMPTY: -1,
+    GroundType.SOLID: 0,
+}
+var tile_to_ground = invert_dict(ground_to_tile)
+
+
+
+static func invert_dict(d: Dictionary) -> Dictionary:
+    var inv := {}
+    for key : Variant in d:
+        var item = d[key]
+        inv[item] = key
+    return inv
+
+
+func get_cell_half_size() -> Vector2:
+    return tile_set.tile_size / 2
+
+#~ func _ready():
+#~     var layer := get_parent() as Node
+#~     var goals = get_tree().get_nodes_in_group("goal")
+#~     for g in goals:
+#~         if layer.is_ancestor_of(g):
+#~             var pos = snap_global_to_cell(g.global_position)
+#~             set_world_cellv(pos, GroundType.GOAL)
+#~             g.global_position = center_global_pos_in_cell(pos)
+
+
+# Returns a global position that's the bottom corner of a tile.
+# https://www.reddit.com/r/godot/comments/fuejci/having_trouble_with_snapping_to_isometric_grid/fmcl07f/
+func snap_global_to_cell(world_pos: Vector2) -> Vector2:
+    # map_to_local says it's the centre, but it ignores texture_origin.
+    return to_global(map_to_local(local_to_map(to_local(world_pos))))
+
+
+func global_to_cell_pos(world_pos: Vector2) -> Vector2i:
+    return local_to_map(to_local(world_pos))
+
+
+func cell_to_global_pos(cell_pos: Vector2i) -> Vector2:
+    return to_global(map_to_local(cell_pos))
+
+
+# Adjusts a global cell position (bottom corner) to be centred within the cell.
+func center_global_pos_in_cell(world_pos: Vector2) -> Vector2:
+    var half = get_cell_half_size()
+    half.x = 0
+    return world_pos + half
+
+
+#~ # Adjusts a global position that's in the middle of a cell to the bottom corner.
+#~ func align_global_pos_in_cell(world_pos: Vector2) -> Vector2:
+#~     var half = cell_size / 2
+#~     half.x = 0
+#~     return world_pos - half
+
+
+#~ # https://github.com/gdquest-demos/godot-3-demos/blob/master/2017/final/09-Isometric%20grid-based%20movement/Player.gd
+#~ func cartesian_to_isometric(point: Vector2) -> Vector2:
+#~     return Vector2(point.x - point.y, (point.x + point.y) / 2)
+
+
+func set_world_cellv(v: Vector2, value):
+    var cell_space = global_to_cell_pos(v)
+    super.set_cell(cell_space, ground_to_tile[value])
+
+
+func get_world_cellv(v: Vector2) -> int:
+    var cell_space = global_to_cell_pos(v)
+    var id = super.get_cell_source_id(cell_space)
+    return id
+
+func get_world_groundtype(v: Vector2) -> int:
+    var cell_space = global_to_cell_pos(v)
+    var id = super.get_cell_source_id(cell_space)
+    if id >= 0:
+        return GroundType.SOLID
+    return GroundType.EMPTY
+#~ return tile_to_ground[id]
+
+
+
+func attach_player_to_world(player):
+    var old_grid = player.gridlayer
+    var pos = player.global_position
+
+    # HACK: Fix player attached one cell north of expected. I guess because
+    # map_to_local doesn't return the centre? Applying centering again fixes it
+    # although I'd expect to *remove* the centering, but it works.
+    pos = center_global_pos_in_cell(pos)
+
+    var dest = snap_global_to_cell(pos)
+    player.get_parent().remove_child(player)
+    add_child(player)
+    player.gridlayer = self
+    if old_grid:
+        # If we wanted to move from one TileMapLayer to another, we'd need to translate the position.
+        dest = cell_to_global_pos(old_grid.global_to_cell_pos(dest))
+    return center_global_pos_in_cell(dest)
+
+
+func debug_draw_tiles(pen):
+    var ground_to_color = {
+        GroundType.EMPTY:  Color.WHITE,
+        GroundType.SOLID:  Color.RED,
+    }
+    var size = Vector2(5, 5)
+    for x in range(-100, 100):
+        for y in range(-100, 100):
+            var cell = Vector2(x, y)
+            var pos = cell_to_global_pos(cell)
+            var ground = get_world_cellv(pos)
+            var c = ground_to_color[ground]
+            pen.draw_rect(Rect2(pos, size), c)
