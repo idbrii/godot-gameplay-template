@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://b7veyadtktecb"]
 
-[ext_resource type="Script" path="res://code/common/statedisplay.gd" id="1_u55hx"]
+[ext_resource type="Script" uid="uid://d3gfbdxkkot4q" path="res://code/common/statedisplay.gd" id="1_u55hx"]
 
 [node name="Panel" type="Panel"]
 offset_right = 100.0

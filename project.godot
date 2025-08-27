@@ -13,7 +13,7 @@ config_version=5
 config/name="GameName"
 config/tags=PackedStringArray("created_by_me")
 run/main_scene="res://scenes/move_gym.tscn"
-config/features=PackedStringArray("4.3")
+config/features=PackedStringArray("4.4")
 config/icon="res://icon.png"
 config/windows_native_icon="res://icon.ico"
 
