@@ -58,15 +58,25 @@ func _import(source_file, save_path, options, platform_variants, gen_files):
     var atlas = read_kenney_sprite_sheet(options.spritesheet_xml_file)
     var folder = options.destination_folder
     create_folder(folder)
-    
+
     var full_image = ImageTexture.create_from_image(Image.load_from_file(source_file))
-    
+
     if not full_image:
         printerr("Failed to load image file: " + source_file)
         return ERR_FILE_NOT_FOUND
-    
+
+    # Save the ImageTexture as a resource so it's referenced in each
+    # AtlasTexture instead of embedded. That also ensures we maintain the
+    # efficiency of spritesheets: a single texture that reduces draw calls.
+    var image_res_path = source_file.get_slice(source_file.get_extension(), 0) + "tres"
+    ResourceSaver.save(full_image, image_res_path)
+    # Load to get a handle to the shared resource instead of the raw texture.
+    full_image = load(image_res_path)
+
     create_atlas_textures(folder, full_image, atlas, gen_files)
-    return ResourceSaver.save(Resource.new(), "%s.%s" % [save_path, _get_save_extension()])
+    var result = ResourceSaver.save(Resource.new(), "%s.%s" % [save_path, _get_save_extension()])
+    EditorInterface.get_resource_filesystem().scan()
+    return result
 
 func create_folder(folder):
     var dir := DirAccess.open("res://")
@@ -87,7 +97,7 @@ func create_atlas_texture(folder, full_image, sprite, gen_files):
         texture = ResourceLoader.load(name, "AtlasTexture")
     else:
         texture = AtlasTexture.new()
-    
+
     texture.atlas = full_image
     texture.region = Rect2(sprite.x, sprite.y, sprite.width, sprite.height)
     gen_files.push_back(name)
