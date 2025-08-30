@@ -34,7 +34,7 @@ window/size/height=1080
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/debugdraw2d/plugin.cfg", "res://addons/kenney-spritesheet/plugin.cfg", "res://addons/toggle-external-editor/plugin.cfg")
+enabled=PackedStringArray("res://addons/debugdraw2d/plugin.cfg", "res://addons/godot_sparrow/plugin.cfg", "res://addons/kenney-spritesheet/plugin.cfg", "res://addons/toggle-external-editor/plugin.cfg")
 
 [global_group]
 
