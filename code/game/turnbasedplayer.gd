@@ -1,5 +1,7 @@
 extends Node2D
 
+const CELL_NEIGHBOR_INVALID : int = -1
+
 const Namer = preload("res://code/util/namer.gd")
 
 
@@ -18,7 +20,7 @@ func _ready():
 # Map the input to a world-space position.
 func input_dir_to_dest(input_dir: Vector2):
     var neighbor = input_dir_to_neighbor_for_right_flat_hex(input_dir)
-    if neighbor:
+    if neighbor > CELL_NEIGHBOR_INVALID:
         var current_cell : Vector2i = gridlayer.global_to_cell_pos(global_position)
         var cell := gridlayer.get_neighbor_cell(current_cell, neighbor)
         return gridlayer.cell_to_global_pos(cell)
@@ -51,7 +53,7 @@ func input_dir_to_neighbor_for_right_flat_hex(input_dir: Vector2):
     if matches_grid_angle(input_dir, Vector2.RIGHT.rotated(HEX_DELTA * 5)):
         return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_SIDE
     printt("input_dir_to_neighbor: failed to find a match.")
-    return null
+    return CELL_NEIGHBOR_INVALID
 
 
 func input_dir_to_neighbor_for_top_flat_hex(input_dir: Vector2):
@@ -72,7 +74,7 @@ func input_dir_to_neighbor_for_top_flat_hex(input_dir: Vector2):
     if matches_grid_angle(input_dir, Vector2.DOWN.rotated(HEX_DELTA * 5)):
         return TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_RIGHT_SIDE
     printt("input_dir_to_neighbor: failed to find a match.")
-    return null
+    return CELL_NEIGHBOR_INVALID
 
 
 
@@ -87,18 +89,13 @@ func _process(_dt: float):
     const DEADZONE_SQ = 0.3*0.3
     var want_movement := iso_motion.length_squared() > DEADZONE_SQ
     $DestinationPointer.visible = want_movement
+    $DestinationMarker.visible = want_movement
     $Effort.emitting = want_movement
     if want_movement:
         var dest = input_dir_to_dest(iso_motion)
         var delta = dest - global_position
 
-        # HACK: Figure out what's wrong with input destination.
         $DestinationMarker.global_position = dest
-        var neighbor = input_dir_to_neighbor_for_right_flat_hex(iso_motion)
-        if neighbor:
-            $DestinationMarker/Name.text = Namer.find_native_enum_label("TileSet", "CellNeighbor", neighbor)
-        else:
-            $DestinationMarker/Name.text = "invalid"
 
         # Display snapped input direction.
         $DestinationPointer.rotation = -delta.angle_to(Vector2.RIGHT)
