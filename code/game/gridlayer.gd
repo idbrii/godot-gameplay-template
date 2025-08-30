@@ -1,5 +1,7 @@
 extends TileMapLayer
 
+const Namer = preload("res://code/util/namer.gd")
+
 
 enum GroundType {
     EMPTY,
@@ -122,3 +124,22 @@ func debug_draw_tiles(pen):
             var ground = get_world_cellv(pos)
             var c = ground_to_color[ground]
             pen.draw_rect(Rect2(pos, size), c)
+
+
+func create_cell_neighbor_position_markers(target_root):
+    var current_cell = global_to_cell_pos(target_root.global_position)
+    const LAST_NEIGHBOR = TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_CORNER
+    for n in range(LAST_NEIGHBOR + 1):
+        var cell = get_neighbor_cell(current_cell, n)
+        var pos = cell_to_global_pos(cell)
+        var marker = Label.new()
+        add_child(marker)
+        # Neighbors that don't exist in your TileShape will be in current_cell.
+        marker.global_position = pos
+        marker.name = Namer.find_native_enum_label("TileSet", "CellNeighbor", n)
+        marker.text = "X"
+        var label = Label.new()
+        marker.add_child(label)
+        label.text = marker.name
+        label.position = Vector2.UP * 10
+        label.scale = Vector2.ONE * 0.5
