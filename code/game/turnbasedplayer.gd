@@ -15,6 +15,8 @@ var current_facing_flip := false
 func _ready():
     # Ensure we start in the middle of our grid cell.
     global_position = gridlayer.snap_global_to_cell(global_position)
+    $Visual/Body.play("robot_yellow_drive_loop")
+    $Visual/Body.stop()  # No idle animation, so just freeze.
 
 
 # Map the input to a world-space position.
@@ -126,6 +128,7 @@ func _process(_dt: float):
 
 
         block_input = true
+        $Visual/Body.play("robot_yellow_drive_loop")
 
         var tween := create_tween()
         match dest_tile:
@@ -152,4 +155,5 @@ func _process(_dt: float):
 
         await tween.finished
 
+        $Visual/Body.stop()
         block_input = false
