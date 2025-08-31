@@ -6,14 +6,15 @@ const Namer = preload("res://code/util/namer.gd")
 
 
 @export var anim : PlayerAnim
-@export var gridlayer : TileMapLayer
 @export var move_duration : float = 0.5
 
+var gridlayer : TileMapLayer
 var block_input := false
 var current_facing_flip := false
 
 
 func vent_init(player: Node2D):
+    gridlayer = player.gridlayer
     # Ensure we start in the middle of our grid cell.
     player.global_position = gridlayer.snap_global_to_cell(player.global_position)
     assert(position.length() < 0.01, "Don't move player_hexmovement.")

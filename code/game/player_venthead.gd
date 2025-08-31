@@ -1,7 +1,10 @@
 extends Node2D
 
 
+@export var gridlayer : TileMapLayer
+
 var steam_level := 0
+
 
 func _ready():
     $Movement.vent_init(self)
