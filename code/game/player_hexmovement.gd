@@ -5,6 +5,7 @@ const CELL_NEIGHBOR_INVALID : int = -1
 const Namer = preload("res://code/util/namer.gd")
 
 
+@export var anim : PlayerAnim
 @export var gridlayer : TileMapLayer
 @export var move_duration : float = 0.5
 
@@ -12,11 +13,11 @@ var block_input := false
 var current_facing_flip := false
 
 
-func _ready():
+func vent_init(player: Node2D):
     # Ensure we start in the middle of our grid cell.
-    global_position = gridlayer.snap_global_to_cell(global_position)
-    $Visual/Body.play("robot_yellow_drive_loop")
-    $Visual/Body.stop()  # No idle animation, so just freeze.
+    player.global_position = gridlayer.snap_global_to_cell(player.global_position)
+    assert(position.length() < 0.01, "Don't move player_hexmovement.")
+    anim.idle()
 
 
 # Map the input to a world-space position.
@@ -84,7 +85,7 @@ func input_dir_to_neighbor_for_top_flat_hex(input_dir: Vector2):
 
 
 
-func _process(_dt: float):
+func tick(_dt: float, player: Node2D):
     var motion := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 
     # If your perspective was closer to isometric, you should rotate the input
@@ -99,7 +100,7 @@ func _process(_dt: float):
     $Effort.emitting = want_movement
     if want_movement:
         var dest = input_dir_to_dest(iso_motion)
-        var delta = dest - global_position
+        var delta = dest - player.global_position
 
         $DestinationMarker.global_position = dest
 
@@ -123,17 +124,16 @@ func _process(_dt: float):
         var flip_h := r_dot <= 0
         if absf(r_dot) > 0 and flip_h != current_facing_flip:
             current_facing_flip = flip_h
-            for sprite in $Visual.get_children():
-                sprite.flip_h = flip_h
+            anim.set_facing(current_facing_flip)
 
 
         block_input = true
-        $Visual/Body.play("robot_yellow_drive_loop")
+        anim.drive()
 
         var tween := create_tween()
         match dest_tile:
             GridLayer.GroundType.SOLID:
-                var t := tween.tween_property(self, "global_position", delta, move_duration)
+                var t := tween.tween_property(player, "global_position", delta, move_duration)
                 t = t.from_current()
                 t = t.as_relative()
                 t = t.set_ease(Tween.EASE_IN_OUT)
@@ -142,18 +142,18 @@ func _process(_dt: float):
             _:
                 # Bounce off collision to give feedback that we recognized the input but it was invalid.
                 var duration := move_duration * 0.1
-                var current_pos := global_position
-                var t := tween.tween_property(self, "global_position", delta * 0.1, duration)
+                var current_pos := player.global_position
+                var t := tween.tween_property(player, "global_position", delta * 0.1, duration)
                 t = t.from_current()
                 t = t.as_relative()
                 t = t.set_ease(Tween.EASE_IN_OUT)
                 t = t.set_trans(Tween.TRANS_SINE)
-                t = tween.chain().tween_property(self, "global_position", current_pos, duration)
+                t = tween.chain().tween_property(player, "global_position", current_pos, duration)
                 t = t.from_current()
                 t = t.set_ease(Tween.EASE_IN_OUT)
                 t = t.set_trans(Tween.TRANS_SINE)
 
         await tween.finished
 
-        $Visual/Body.stop()
+        anim.idle()
         block_input = false
