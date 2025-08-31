@@ -27,6 +27,7 @@ func input_dir_to_dest(input_dir: Vector2):
     return global_position
 
 
+
 func matches_grid_angle(input_dir: Vector2, direction: Vector2) -> bool:
     # Divide circle of possible inputs into one segment for each side of our
     # grid shape.
@@ -35,46 +36,49 @@ func matches_grid_angle(input_dir: Vector2, direction: Vector2) -> bool:
     return abs(a) < segment
 
 
+func _input_dir_to_neighbor_internal(input_dir: Vector2, base_direction: Vector2, neighbors):
+    # For our overhead hexmap, we check the input angle against a wedge at each
+    # of the 6 sides of the hex.
+    const HEX_DELTA = TAU / 6
+
+    # Each neighbour specifies an additional HEX_DELTA rotation from
+    # base_direction.
+    for i in neighbors.size():
+        if matches_grid_angle(input_dir, base_direction.rotated(HEX_DELTA * i)):
+            return neighbors[i]
+
+    printt("input_dir_to_neighbor: failed to find a match.")
+    return CELL_NEIGHBOR_INVALID
+
+
+## For an overhead hexmap with flat sides.
 func input_dir_to_neighbor_for_right_flat_hex(input_dir: Vector2):
-    const HEX_DELTA = TAU / 6
-
-    # For our overhead hexmap, we map the input angle to each of the 6
-    # directions. Use RIGHT since that's a flat side.
-    if matches_grid_angle(input_dir, Vector2.RIGHT.rotated(HEX_DELTA * 0)):
-        return TileSet.CellNeighbor.CELL_NEIGHBOR_RIGHT_SIDE
-    if matches_grid_angle(input_dir, Vector2.RIGHT.rotated(HEX_DELTA * 1)):
-        return TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_RIGHT_SIDE
-    if matches_grid_angle(input_dir, Vector2.RIGHT.rotated(HEX_DELTA * 2)):
-        return TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_LEFT_SIDE
-    if matches_grid_angle(input_dir, Vector2.RIGHT.rotated(HEX_DELTA * 3)):
-        return TileSet.CellNeighbor.CELL_NEIGHBOR_LEFT_SIDE
-    if matches_grid_angle(input_dir, Vector2.RIGHT.rotated(HEX_DELTA * 4)):
-        return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_LEFT_SIDE
-    if matches_grid_angle(input_dir, Vector2.RIGHT.rotated(HEX_DELTA * 5)):
-        return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_SIDE
-    printt("input_dir_to_neighbor: failed to find a match.")
-    return CELL_NEIGHBOR_INVALID
+    return _input_dir_to_neighbor_internal(
+        input_dir,
+        Vector2.RIGHT,  # A flat side.
+        [
+            TileSet.CellNeighbor.CELL_NEIGHBOR_RIGHT_SIDE,
+            TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_RIGHT_SIDE,
+            TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_LEFT_SIDE,
+            TileSet.CellNeighbor.CELL_NEIGHBOR_LEFT_SIDE,
+            TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_LEFT_SIDE,
+            TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_SIDE,
+    ])
 
 
+## For an overhead hexmap with flat top and bottom.
 func input_dir_to_neighbor_for_top_flat_hex(input_dir: Vector2):
-    const HEX_DELTA = TAU / 6
-
-    # For our overhead hexmap, we map the input angle to each of the 6
-    # directions. Use DOWN since that's a flat side.
-    if matches_grid_angle(input_dir, Vector2.DOWN.rotated(HEX_DELTA * 0)):
-        return TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_SIDE
-    if matches_grid_angle(input_dir, Vector2.DOWN.rotated(HEX_DELTA * 1)):
-        return TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_LEFT_SIDE
-    if matches_grid_angle(input_dir, Vector2.DOWN.rotated(HEX_DELTA * 2)):
-        return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_LEFT_SIDE
-    if matches_grid_angle(input_dir, Vector2.DOWN.rotated(HEX_DELTA * 3)):
-        return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_SIDE
-    if matches_grid_angle(input_dir, Vector2.DOWN.rotated(HEX_DELTA * 4)):
-        return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_SIDE
-    if matches_grid_angle(input_dir, Vector2.DOWN.rotated(HEX_DELTA * 5)):
-        return TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_RIGHT_SIDE
-    printt("input_dir_to_neighbor: failed to find a match.")
-    return CELL_NEIGHBOR_INVALID
+    return _input_dir_to_neighbor_internal(
+        input_dir,
+        Vector2.DOWN,  # A flat side.
+        [
+            TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_SIDE,
+            TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_LEFT_SIDE,
+            TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_LEFT_SIDE,
+            TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_SIDE,
+            TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_SIDE,
+            TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_RIGHT_SIDE,
+    ])
 
 
 
