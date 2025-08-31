@@ -17,7 +17,7 @@ func _ready():
 
 # Map the input to a world-space position.
 func input_dir_to_dest(input_dir: Vector2):
-    var neighbor = input_dir_to_neighbor(input_dir)
+    var neighbor = input_dir_to_neighbor_for_right_flat_hex(input_dir)
     if neighbor:
         var current_cell : Vector2i = gridlayer.global_to_cell_pos(global_position)
         var cell := gridlayer.get_neighbor_cell(current_cell, neighbor)
@@ -33,12 +33,11 @@ func matches_grid_angle(input_dir: Vector2, direction: Vector2) -> bool:
     return abs(a) < segment
 
 
-func input_dir_to_neighbor(input_dir: Vector2):
+func input_dir_to_neighbor_for_right_flat_hex(input_dir: Vector2):
     const HEX_DELTA = TAU / 6
 
     # For our overhead hexmap, we map the input angle to each of the 6
     # directions. Use RIGHT since that's a flat side.
-    # (If our grid hex had a flat top, these would be quite different.)
     if matches_grid_angle(input_dir, Vector2.RIGHT.rotated(HEX_DELTA * 0)):
         return TileSet.CellNeighbor.CELL_NEIGHBOR_RIGHT_SIDE
     if matches_grid_angle(input_dir, Vector2.RIGHT.rotated(HEX_DELTA * 1)):
@@ -53,6 +52,28 @@ func input_dir_to_neighbor(input_dir: Vector2):
         return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_SIDE
     printt("input_dir_to_neighbor: failed to find a match.")
     return null
+
+
+func input_dir_to_neighbor_for_top_flat_hex(input_dir: Vector2):
+    const HEX_DELTA = TAU / 6
+
+    # For our overhead hexmap, we map the input angle to each of the 6
+    # directions. Use DOWN since that's a flat side.
+    if matches_grid_angle(input_dir, Vector2.DOWN.rotated(HEX_DELTA * 0)):
+        return TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_SIDE
+    if matches_grid_angle(input_dir, Vector2.DOWN.rotated(HEX_DELTA * 1)):
+        return TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_LEFT_SIDE
+    if matches_grid_angle(input_dir, Vector2.DOWN.rotated(HEX_DELTA * 2)):
+        return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_LEFT_SIDE
+    if matches_grid_angle(input_dir, Vector2.DOWN.rotated(HEX_DELTA * 3)):
+        return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_SIDE
+    if matches_grid_angle(input_dir, Vector2.DOWN.rotated(HEX_DELTA * 4)):
+        return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_SIDE
+    if matches_grid_angle(input_dir, Vector2.DOWN.rotated(HEX_DELTA * 5)):
+        return TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_RIGHT_SIDE
+    printt("input_dir_to_neighbor: failed to find a match.")
+    return null
+
 
 
 func _process(_dt: float):
@@ -73,7 +94,7 @@ func _process(_dt: float):
 
         # HACK: Figure out what's wrong with input destination.
         $DestinationMarker.global_position = dest
-        var neighbor = input_dir_to_neighbor(iso_motion)
+        var neighbor = input_dir_to_neighbor_for_right_flat_hex(iso_motion)
         if neighbor:
             $DestinationMarker/Name.text = Namer.find_native_enum_label("TileSet", "CellNeighbor", neighbor)
         else:
