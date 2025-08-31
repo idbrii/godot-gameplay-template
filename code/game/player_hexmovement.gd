@@ -31,7 +31,7 @@ func input_dir_to_dest(input_dir: Vector2):
 
 
 
-func matches_grid_angle(input_dir: Vector2, direction: Vector2) -> bool:
+func _matches_grid_angle(input_dir: Vector2, direction: Vector2) -> bool:
     # Divide circle of possible inputs into one segment for each side of our
     # grid shape.
     var segment := TAU/6 * 0.5
@@ -47,7 +47,7 @@ func _input_dir_to_neighbor_internal(input_dir: Vector2, base_direction: Vector2
     # Each neighbour specifies an additional HEX_DELTA rotation from
     # base_direction.
     for i in neighbors.size():
-        if matches_grid_angle(input_dir, base_direction.rotated(HEX_DELTA * i)):
+        if _matches_grid_angle(input_dir, base_direction.rotated(HEX_DELTA * i)):
             return neighbors[i]
 
     printt("input_dir_to_neighbor: failed to find a match.")
