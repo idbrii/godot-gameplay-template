@@ -1,5 +1,7 @@
+class_name GridLayer
 extends TileMapLayer
 
+const Dict = preload("res://code/util/dict.gd")
 const Namer = preload("res://code/util/namer.gd")
 
 
@@ -10,32 +12,39 @@ enum GroundType {
 
 # Map GroundType to the tile id in our TileSet.
 var ground_to_tile = {
+    # TODO: Fill this out.
     GroundType.EMPTY: -1,
     GroundType.SOLID: 0,
 }
-var tile_to_ground = invert_dict(ground_to_tile)
+var tile_to_ground = Dict.invert_dict(ground_to_tile)
 
+var ground_to_color = {
+    GroundType.EMPTY: Color.WHITE,
+    GroundType.SOLID: Color.RED,
+}
 
-
-static func invert_dict(d: Dictionary) -> Dictionary:
-    var inv := {}
-    for key : Variant in d:
-        var item = d[key]
-        inv[item] = key
-    return inv
 
 
 func get_cell_half_size() -> Vector2:
     return tile_set.tile_size / 2
 
-#~ func _ready():
-#~     var layer := get_parent() as Node
-#~     var goals = get_tree().get_nodes_in_group("goal")
-#~     for g in goals:
-#~         if layer.is_ancestor_of(g):
-#~             var pos = snap_global_to_cell(g.global_position)
-#~             set_world_cellv(pos, GroundType.GOAL)
-#~             g.global_position = center_global_pos_in_cell(pos)
+func _ready():
+    var layer := get_parent() as Node
+    var targets = get_tree().get_nodes_in_group("snap_to_grid")
+    for t in targets:
+        if layer.is_ancestor_of(t):
+            var cell_pos = snap_global_to_cell(t.global_position)
+            var tile_type = _guess_tile_type(t)
+            if tile_type:
+                set_cell(cell_pos, ground_to_tile[tile_type])
+            t.global_position = center_global_pos_in_cell(cell_pos)
+
+
+func _guess_tile_type(node: Node):
+    # Fill this out to autoset nodes under certain kinds of objects.
+    if node.is_in_group("solid"):
+        return GroundType.SOLID
+    return null
 
 
 # Returns a global position that's the bottom corner of a tile.
@@ -82,6 +91,7 @@ func get_world_cellv(v: Vector2) -> int:
     var id = super.get_cell_source_id(cell_space)
     return id
 
+
 func get_world_groundtype(v: Vector2) -> int:
     var cell_space = global_to_cell_pos(v)
     var id = super.get_cell_source_id(cell_space)
@@ -106,16 +116,16 @@ func attach_player_to_world(player):
     add_child(player)
     player.gridlayer = self
     if old_grid:
-        # If we wanted to move from one TileMapLayer to another, we'd need to translate the position.
+        # To move from one TileMapLayer to another, we need to translate the
+        # position.
         dest = cell_to_global_pos(old_grid.global_to_cell_pos(dest))
     return center_global_pos_in_cell(dest)
 
 
-func debug_draw_tiles(pen):
-    var ground_to_color = {
-        GroundType.EMPTY:  Color.WHITE,
-        GroundType.SOLID:  Color.RED,
-    }
+# Call from a Node2D:
+#   fun _draw():
+#       grid.debug_draw_tiles(self)
+func debug_draw_tiles(pen: CanvasItem):
     var size = Vector2(5, 5)
     for x in range(-100, 100):
         for y in range(-100, 100):
@@ -126,6 +136,8 @@ func debug_draw_tiles(pen):
             pen.draw_rect(Rect2(pos, size), c)
 
 
+# Create a bunch of markers to show the valid neighbours for the current grid
+# type.
 func create_cell_neighbor_position_markers(target_root):
     var current_cell = global_to_cell_pos(target_root.global_position)
     const LAST_NEIGHBOR = TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_CORNER
@@ -133,7 +145,7 @@ func create_cell_neighbor_position_markers(target_root):
         var cell = get_neighbor_cell(current_cell, n)
         var pos = cell_to_global_pos(cell)
         var marker = Label.new()
-        add_child(marker)
+        target_root.add_child(marker)
         # Neighbors that don't exist in your TileShape will be in current_cell.
         marker.global_position = pos
         marker.name = Namer.find_native_enum_label("TileSet", "CellNeighbor", n)
@@ -143,3 +155,4 @@ func create_cell_neighbor_position_markers(target_root):
         label.text = marker.name
         label.position = Vector2.UP * 10
         label.scale = Vector2.ONE * 0.5
+

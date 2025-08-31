@@ -3,12 +3,6 @@ extends Node2D
 const Namer = preload("res://code/util/namer.gd")
 
 
-# TODO: Move this to gridlayer
-enum GroundType {
-    EMPTY,
-    SOLID,
-}
-
 @export var gridlayer : TileMapLayer
 @export var move_duration : float = 0.5
 
@@ -97,9 +91,9 @@ func _process(_dt: float):
         var dest_tile = gridlayer.get_world_cellv(dest)
         var has_tile = dest_tile >= 0
         if has_tile:
-            dest_tile = GroundType.SOLID
+            dest_tile = GridLayer.GroundType.SOLID
         else:
-            dest_tile = GroundType.EMPTY
+            dest_tile = GridLayer.GroundType.EMPTY
 
         var r_dot := delta.dot(Vector2.RIGHT)
         var flip_h := r_dot <= 0
@@ -113,7 +107,7 @@ func _process(_dt: float):
 
         var tween := create_tween()
         match dest_tile:
-            GroundType.SOLID:
+            GridLayer.GroundType.SOLID:
                 var t := tween.tween_property(self, "global_position", delta, move_duration)
                 t = t.from_current()
                 t = t.as_relative()
