@@ -5,23 +5,19 @@ const Dict = preload("res://code/util/dict.gd")
 const Namer = preload("res://code/util/namer.gd")
 
 
-enum GroundType {
-    EMPTY,
-    SOLID,
-}
+## Map GroundType to the tile id in our TileSet.
+var ground_to_tile: Dictionary
+var tile_to_ground: Dictionary
+var ground_to_color: Dictionary
+## Fill this out to autoset nodes under certain kinds of objects.
+var group_to_tile: Dictionary
 
-# Map GroundType to the tile id in our TileSet.
-var ground_to_tile = {
-    # TODO: Fill this out.
-    GroundType.EMPTY: -1,
-    GroundType.SOLID: 0,
-}
-var tile_to_ground = Dict.invert_dict(ground_to_tile)
 
-var ground_to_color = {
-    GroundType.EMPTY: Color.WHITE,
-    GroundType.SOLID: Color.RED,
-}
+func configure(cfg):
+    ground_to_tile = cfg.ground_to_tile
+    tile_to_ground = Dict.invert_dict(ground_to_tile)
+    ground_to_color = cfg.ground_to_color
+    group_to_tile = cfg.group_to_tile
 
 
 
@@ -35,15 +31,15 @@ func _ready():
         if layer.is_ancestor_of(t):
             var cell_pos = snap_global_to_cell(t.global_position)
             var tile_type = _guess_tile_type(t)
-            if tile_type:
+            if tile_type != null:
                 set_cell(cell_pos, ground_to_tile[tile_type])
             t.global_position = center_global_pos_in_cell(cell_pos)
 
 
 func _guess_tile_type(node: Node):
-    # Fill this out to autoset nodes under certain kinds of objects.
-    if node.is_in_group("solid"):
-        return GroundType.SOLID
+    for groupname in group_to_tile:
+        if node.is_in_group(groupname):
+            return group_to_tile[groupname]
     return null
 
 
@@ -93,12 +89,13 @@ func get_world_cellv(v: Vector2) -> int:
 
 
 func get_world_groundtype(v: Vector2) -> int:
-    var cell_space = global_to_cell_pos(v)
-    var id = super.get_cell_source_id(cell_space)
-    if id >= 0:
-        return GroundType.SOLID
-    return GroundType.EMPTY
-#~ return tile_to_ground[id]
+    var id = get_world_cellv(v)
+    return tile_to_ground[id]
+
+
+func has_tile_at_world_pos(v: Vector2) -> int:
+    var id = get_world_cellv(v)
+    return id >= 0
 
 
 

@@ -5,6 +5,11 @@ const CELL_NEIGHBOR_INVALID : int = -1
 const Namer = preload("res://code/util/namer.gd")
 
 
+enum GroundType {
+    EMPTY,
+    SOLID,
+}
+
 @export var anim : PlayerAnim
 @export var move_duration : float = 0.5
 
@@ -15,6 +20,26 @@ var current_facing_flip := false
 
 func vent_init(player: Node2D):
     gridlayer = player.gridlayer
+
+    var cfg = {
+        # Map GroundType to the tile id in our TileSet.
+        ground_to_tile = {
+            # TODO: Fill this out.
+            GroundType.EMPTY: -1,
+            GroundType.SOLID: 0,
+        },
+
+        ground_to_color = {
+            GroundType.EMPTY: Color.WHITE,
+            GroundType.SOLID: Color.RED,
+        },
+
+        group_to_tile = {
+            "solid": GroundType.SOLID,
+        },
+    }
+    gridlayer.configure(cfg)
+
     # Ensure we start in the middle of our grid cell.
     player.global_position = gridlayer.snap_global_to_cell(player.global_position)
     assert(position.length() < 0.01, "Don't move player_hexmovement.")
@@ -114,12 +139,10 @@ func tick(_dt: float, player: Node2D):
             return
 
         dest = gridlayer.snap_global_to_cell(dest)
-        var dest_tile = gridlayer.get_world_cellv(dest)
-        var has_tile = dest_tile >= 0
+        var dest_tile = GroundType.EMPTY
+        var has_tile = gridlayer.has_tile_at_world_pos(dest)
         if has_tile:
-            dest_tile = GridLayer.GroundType.SOLID
-        else:
-            dest_tile = GridLayer.GroundType.EMPTY
+            dest_tile = GroundType.SOLID
 
         var r_dot := delta.dot(Vector2.RIGHT)
         var flip_h := r_dot <= 0
@@ -133,7 +156,7 @@ func tick(_dt: float, player: Node2D):
 
         var tween := create_tween()
         match dest_tile:
-            GridLayer.GroundType.SOLID:
+            GroundType.SOLID:
                 var t := tween.tween_property(player, "global_position", delta, move_duration)
                 t = t.from_current()
                 t = t.as_relative()
