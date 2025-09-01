@@ -19,12 +19,53 @@ func configure(cfg):
     ground_to_color = cfg.ground_to_color
     group_to_tile = cfg.group_to_tile
 
+    snap_to_grid()
+
+
+static func get_opposite_neighbor(neigh: TileSet.CellNeighbor) -> TileSet.CellNeighbor:
+    match neigh:
+        TileSet.CellNeighbor.CELL_NEIGHBOR_RIGHT_SIDE:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_LEFT_SIDE
+        TileSet.CellNeighbor.CELL_NEIGHBOR_LEFT_SIDE:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_RIGHT_SIDE
+        TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_SIDE:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_SIDE
+        TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_SIDE:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_SIDE
+        TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_LEFT_CORNER
+        TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_CORNER
+        TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_CORNER:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_LEFT_CORNER
+        TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_LEFT_CORNER:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_RIGHT_CORNER
+        TileSet.CellNeighbor.CELL_NEIGHBOR_RIGHT_CORNER:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_LEFT_CORNER
+        TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_RIGHT_SIDE:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_LEFT_SIDE
+        TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_CORNER:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_CORNER
+        TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_LEFT_SIDE:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_SIDE
+        TileSet.CellNeighbor.CELL_NEIGHBOR_LEFT_CORNER:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_RIGHT_CORNER
+        TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_LEFT_SIDE:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_RIGHT_SIDE
+        TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_CORNER:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_CORNER
+        TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_SIDE:
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_LEFT_SIDE
+        _:
+            push_error("Invalid input neighbor: ", neigh)
+            return TileSet.CellNeighbor.CELL_NEIGHBOR_RIGHT_SIDE
 
 
 func get_cell_half_size() -> Vector2:
     return tile_set.tile_size / 2
 
-func _ready():
+
+func snap_to_grid():
     var layer := get_parent() as Node
     var targets = get_tree().get_nodes_in_group("snap_to_grid")
     for t in targets:
@@ -80,7 +121,14 @@ func center_global_pos_in_cell(world_pos: Vector2) -> Vector2:
 ## Set the TileMapLayer's raw "Tile ID" for the cell at world position v.
 func set_world_cellv(pos: Vector2, value):
     var cell_space = global_to_cell_pos(pos)
-    super.set_cell(cell_space, value)
+    # It's unclear when atlas_coords is not zero.
+    super.set_cell(cell_space, value, Vector2i.ZERO)
+
+
+## Set the TileMapLayer's raw "Tile ID" for the cell at cell position v.
+func set_groundtype(cell_pos: Vector2i, value):
+    # It's unclear when atlas_coords is not zero.
+    super.set_cell(cell_pos, ground_to_tile[value], Vector2i.ZERO)
 
 
 ## Set the TileMapLayer's raw "Tile ID" for the cell at world position v.
@@ -95,9 +143,16 @@ func get_world_cellv(v: Vector2) -> int:
     return id
 
 
+## Get the configured GroundType for the cell at world position v.
 func get_world_groundtype(v: Vector2) -> int:
     var id = get_world_cellv(v)
     return tile_to_ground[id]
+
+
+## Get the configured GroundType for the cell at cell position v.
+func get_groundtype(cell_pos: Vector2i):
+    var value = super.get_cell_source_id(cell_pos)
+    return tile_to_ground[value]
 
 
 func has_tile_at_world_pos(v: Vector2) -> int:
