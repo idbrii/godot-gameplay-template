@@ -77,11 +77,18 @@ func center_global_pos_in_cell(world_pos: Vector2) -> Vector2:
 #~     return Vector2(point.x - point.y, (point.x + point.y) / 2)
 
 
-func set_world_cellv(v: Vector2, value):
-    var cell_space = global_to_cell_pos(v)
-    super.set_cell(cell_space, ground_to_tile[value])
+## Set the TileMapLayer's raw "Tile ID" for the cell at world position v.
+func set_world_cellv(pos: Vector2, value):
+    var cell_space = global_to_cell_pos(pos)
+    super.set_cell(cell_space, value)
 
 
+## Set the TileMapLayer's raw "Tile ID" for the cell at world position v.
+func set_world_groundtype(pos: Vector2, value):
+    set_world_cellv(pos, ground_to_tile[value])
+
+
+## Get the TileMapLayer's raw "Tile ID" from the cell at world position v.
 func get_world_cellv(v: Vector2) -> int:
     var cell_space = global_to_cell_pos(v)
     var id = super.get_cell_source_id(cell_space)
