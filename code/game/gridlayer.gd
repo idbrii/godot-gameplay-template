@@ -29,11 +29,11 @@ func _ready():
     var targets = get_tree().get_nodes_in_group("snap_to_grid")
     for t in targets:
         if layer.is_ancestor_of(t):
-            var cell_pos = snap_global_to_cell(t.global_position)
+            var cell_pos = global_to_cell_pos(t.global_position)
             var tile_type = _guess_tile_type(t)
             if tile_type != null:
-                set_cell(cell_pos, ground_to_tile[tile_type])
-            t.global_position = center_global_pos_in_cell(cell_pos)
+                super.set_cell(cell_pos, ground_to_tile[tile_type], Vector2i.ZERO)
+            t.global_position = cell_to_global_pos(cell_pos)
 
 
 func _guess_tile_type(node: Node):

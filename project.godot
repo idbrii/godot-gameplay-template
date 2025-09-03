@@ -39,6 +39,7 @@ enabled=PackedStringArray("res://addons/debugdraw2d/plugin.cfg", "res://addons/g
 [global_group]
 
 player="The Player's avatars"
+snap_to_grid="Reposition this node to be in the middle of its closes grid position."
 
 [importer_defaults]
 
