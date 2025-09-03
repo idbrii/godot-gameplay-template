@@ -45,17 +45,17 @@ extends Object
 #   ## Setup a global input handler for a player spawn input, instantiate your
 #   player, and call this on them before add_child.
 #   func setup_input(event: InputEvent):
-#       _input = Bouton.new(Bouton.filter_for_input_device(INPUT_MAP, event))
+#       inputmap = Bouton.new(Bouton.filter_for_input_device(INPUT_MAP, event))
 #
 #   func _ready() -> void:
-#       if not _input:
+#       if not inputmap:
 #           printt("[Player] Creating fallback Bouton for player that consumes all inputs.", self)
-#           _input = Bouton.new(INPUT_MAP)
+#           inputmap = Bouton.new(INPUT_MAP)
 #
 #   func _process(dt):
-#       var move = _input.get_vector("move")
+#       var move = inputmap.get_vector("move")
 #       velocity += move * walk_speed * dt
-#       var just_jump = _input.is_action_just_pressed("jump")
+#       var just_jump = inputmap.is_action_just_pressed("jump")
 #       if just_jump:
 #           velocity.y = -jump_force
 
