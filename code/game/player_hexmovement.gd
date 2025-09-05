@@ -14,7 +14,7 @@ enum GroundType {
 @export var anim : PlayerAnim
 @export var move_duration : float = 0.5
 
-var gridlayer : TileMapLayer
+var gridlayer : GridLayer
 var block_input := false
 var current_facing_flip := false
 

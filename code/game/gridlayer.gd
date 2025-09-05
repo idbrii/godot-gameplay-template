@@ -1,3 +1,6 @@
+## Provides more functionality to a TileMapLayer.
+##
+## Adds a bunch of useful helper methods for any shape of TileMapLayer. You need to call configure() to use any GroundType
 class_name GridLayer
 extends TileMapLayer
 
@@ -5,14 +8,19 @@ const Dict = preload("res://code/util/dict.gd")
 const Namer = preload("res://code/util/namer.gd")
 
 
-## Map GroundType to the tile id in our TileSet.
+## Map GroundType to the tile id in our TileSet. Allow setting cell contents
+## via GroundType.
 var ground_to_tile: Dictionary
+## Map tile id to GroundType.
 var tile_to_ground: Dictionary
+## Map GroundType to colour for debug draw.
 var ground_to_color: Dictionary
 ## Fill this out to autoset nodes under certain kinds of objects.
 var group_to_tile: Dictionary
 
 
+## Setup our mappings from GroundType (your enum of tile types) to the
+## TileSet's Tile ID.
 func configure(cfg):
     ground_to_tile = cfg.ground_to_tile
     tile_to_ground = Dict.invert_dict(ground_to_tile)
@@ -22,6 +30,7 @@ func configure(cfg):
     snap_to_grid()
 
 
+## Find the neighbour on the opposite side of the tile.
 static func get_opposite_neighbor(neigh: TileSet.CellNeighbor) -> TileSet.CellNeighbor:
     match neigh:
         TileSet.CellNeighbor.CELL_NEIGHBOR_RIGHT_SIDE:
@@ -61,10 +70,13 @@ static func get_opposite_neighbor(neigh: TileSet.CellNeighbor) -> TileSet.CellNe
             return TileSet.CellNeighbor.CELL_NEIGHBOR_RIGHT_SIDE
 
 
+## Useful for world-space offsets.
 func get_cell_half_size() -> Vector2:
     return tile_set.tile_size / 2
 
 
+## Snap all of our descendents in the snap_to_grid group to our grid.
+## Additionally applies the group_to_tile parameter from configure().
 func snap_to_grid():
     var layer := get_parent() as Node
     var targets = get_tree().get_nodes_in_group("snap_to_grid")
@@ -84,33 +96,35 @@ func _guess_tile_type(node: Node):
     return null
 
 
-# Returns a global position that's the bottom corner of a tile.
+## Returns a global position that's the bottom corner of a tile.
 # https://www.reddit.com/r/godot/comments/fuejci/having_trouble_with_snapping_to_isometric_grid/fmcl07f/
 func snap_global_to_cell(world_pos: Vector2) -> Vector2:
     # map_to_local says it's the centre, but it ignores texture_origin.
     return to_global(map_to_local(local_to_map(to_local(world_pos))))
 
 
+## Convert a world position to a cell.
 func global_to_cell_pos(world_pos: Vector2) -> Vector2i:
     return local_to_map(to_local(world_pos))
 
 
+## Convert a cell to a world position.
 func cell_to_global_pos(cell_pos: Vector2i) -> Vector2:
     return to_global(map_to_local(cell_pos))
 
 
-# Adjusts a global cell position (bottom corner) to be centred within the cell.
+## Adjusts a global cell position (bottom corner) to be centred within the cell.
 func center_global_pos_in_cell(world_pos: Vector2) -> Vector2:
     var half = get_cell_half_size()
     half.x = 0
     return world_pos + half
 
 
-#~ # Adjusts a global position that's in the middle of a cell to the bottom corner.
-#~ func align_global_pos_in_cell(world_pos: Vector2) -> Vector2:
-#~     var half = cell_size / 2
-#~     half.x = 0
-#~     return world_pos - half
+## Adjusts a global position that's in the middle of a cell to the bottom corner.
+func align_global_pos_in_cell(world_pos: Vector2) -> Vector2:
+    var half = get_cell_half_size()
+    half.x = 0
+    return world_pos - half
 
 
 #~ # https://github.com/gdquest-demos/godot-3-demos/blob/master/2017/final/09-Isometric%20grid-based%20movement/Player.gd
@@ -155,13 +169,17 @@ func get_groundtype(cell_pos: Vector2i):
     return tile_to_ground[value]
 
 
+## Check for a tile at the input world position (that it's not empty).
 func has_tile_at_world_pos(v: Vector2) -> int:
     var id = get_world_cellv(v)
     return id >= 0
 
 
 
-func attach_player_to_world(player):
+## Add the player to this TileMapLayer so they'll ysort with our pieces and are
+## positioned on one of our grid cells. To make the player start on our grid cell:
+##   player.global_position = grid.attach_player_to_world(player)
+func attach_player_to_world(player) -> Vector2:
     var old_grid = player.gridlayer
     var pos = player.global_position
 
@@ -181,9 +199,9 @@ func attach_player_to_world(player):
     return center_global_pos_in_cell(dest)
 
 
-# Call from a Node2D:
-#   fun _draw():
-#       grid.debug_draw_tiles(self)
+## Call from a Node2D:
+##   fun _draw():
+##       grid.debug_draw_tiles(self)
 func debug_draw_tiles(pen: CanvasItem):
     var size = Vector2(5, 5)
     for x in range(-100, 100):
@@ -195,8 +213,8 @@ func debug_draw_tiles(pen: CanvasItem):
             pen.draw_rect(Rect2(pos, size), c)
 
 
-# Create a bunch of markers to show the valid neighbours for the current grid
-# type.
+## Create a bunch of markers to show the valid neighbours for the current grid
+## type.
 func create_cell_neighbor_position_markers(target_root):
     var current_cell = global_to_cell_pos(target_root.global_position)
     const LAST_NEIGHBOR = TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_CORNER
