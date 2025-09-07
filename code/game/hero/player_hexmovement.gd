@@ -1,49 +1,11 @@
-extends Node2D
+extends HexMovement
 
 const CELL_NEIGHBOR_INVALID : int = -1
 
 const Namer = preload("res://code/util/namer.gd")
 
-signal completed_move()
-
-enum GroundType {
-    EMPTY,
-    SOLID,
-}
-
-@export var anim : BotAnim
-@export var move_duration : float = 0.5
-
-var gridlayer : GridLayer
-var block_input := false
-var current_facing_flip := false
-
-
 func vent_init(player: Node2D):
-    gridlayer = player.gridlayer
-
-    var cfg = {
-        # Map GroundType to the tile id in our TileSet.
-        ground_to_tile = {
-            # TODO: Fill this out.
-            GroundType.EMPTY: -1,
-            GroundType.SOLID: 0,
-        },
-
-        ground_to_color = {
-            GroundType.EMPTY: Color.WHITE,
-            GroundType.SOLID: Color.RED,
-        },
-
-        group_to_tile = {
-            "solid": GroundType.SOLID,
-        },
-    }
-    gridlayer.configure(cfg)
-
-    # Ensure we start in the middle of our grid cell.
-    player.global_position = gridlayer.snap_global_to_cell(player.global_position)
-    assert(position.length() < 0.01, "Don't move player_hexmovement.")
+    super.vent_init(player)
     anim.idle()
 
 
@@ -141,49 +103,7 @@ func tick(_dt: float, player: Node2D):
 
         dest = gridlayer.snap_global_to_cell(dest)
 
-        var r_dot := delta.dot(Vector2.RIGHT)
-        var flip_h := r_dot <= 0
-        if absf(r_dot) > 0 and flip_h != current_facing_flip:
-            current_facing_flip = flip_h
-            anim.set_facing(current_facing_flip)
+        apply_facing_direction(delta)
 
         move_async(player, dest, delta)
 
-
-func move_async(player: Node2D, dest: Vector2, delta: Vector2):
-    var dest_tile = GroundType.EMPTY
-    var has_tile = gridlayer.has_tile_at_world_pos(dest)
-    if has_tile:
-        dest_tile = GroundType.SOLID
-
-    block_input = true
-    anim.drive()
-
-    var tween := create_tween()
-    match dest_tile:
-        GroundType.SOLID:
-            var t := tween.tween_property(player, "global_position", delta, move_duration)
-            t = t.from_current()
-            t = t.as_relative()
-            t = t.set_ease(Tween.EASE_IN_OUT)
-            t = t.set_trans(Tween.TRANS_SINE)
-
-        _:
-            # Bounce off collision to give feedback that we recognized the input but it was invalid.
-            var duration := move_duration * 0.1
-            var current_pos := player.global_position
-            var t := tween.tween_property(player, "global_position", delta * 0.1, duration)
-            t = t.from_current()
-            t = t.as_relative()
-            t = t.set_ease(Tween.EASE_IN_OUT)
-            t = t.set_trans(Tween.TRANS_SINE)
-            t = tween.chain().tween_property(player, "global_position", current_pos, duration)
-            t = t.from_current()
-            t = t.set_ease(Tween.EASE_IN_OUT)
-            t = t.set_trans(Tween.TRANS_SINE)
-
-    await tween.finished
-
-    anim.idle()
-    block_input = false
-    completed_move.emit()
