@@ -11,7 +11,7 @@ enum GroundType {
     SOLID,
 }
 
-@export var anim : PlayerAnim
+@export var anim : BotAnim
 @export var move_duration : float = 0.5
 
 var gridlayer : GridLayer

@@ -1,4 +1,4 @@
-class_name PlayerAnim
+class_name BotAnim
 extends Node2D
 
 
