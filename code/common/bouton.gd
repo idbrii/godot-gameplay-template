@@ -163,7 +163,7 @@ func _init(input_map):
             var ev := kbm_key_to_inputevent(key)
             InputMap.action_add_event(device_action, ev)
 
-    for action in input_map.pairs:
+    for action in input_map.get_or_add("pairs", {}):
         var pair = input_map.pairs[action]
         pairs[action] = pair
         var q := []
@@ -180,7 +180,7 @@ func _init(input_map):
                 )
             )
         pairs[action] = q
-    for action in input_map.quads:
+    for action in input_map.get_or_add("quads", {}):
         var quad = input_map.quads[action]
         assert(
             len(quad) == 4,
