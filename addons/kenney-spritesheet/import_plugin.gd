@@ -100,6 +100,7 @@ func create_atlas_texture(folder, full_image, sprite, gen_files):
 
     texture.atlas = full_image
     texture.region = Rect2(sprite.x, sprite.y, sprite.width, sprite.height)
+    texture.filter_clip = true  # Kenney has no padding, so bleed from adjacent images.
     gen_files.push_back(name)
     return save_resource(name, texture)
 
