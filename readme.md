@@ -1,6 +1,6 @@
 # template - GameName
 
-[![Godot Version](https://img.shields.io/badge/Godot-4.3-blue)](https://godotengine.org/download/)
+[![Godot Version](https://img.shields.io/badge/Godot-4.5-blue)](https://godotengine.org/download/)
 
 This project is my starter that I use to create games in godot (mostly 2D games).
 
