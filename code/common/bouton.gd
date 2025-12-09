@@ -67,11 +67,11 @@ static func JoyAxis(axis, direction):
     return [axis, direction]
 
 
-static func is_keyboardmouse_input(event: InputEvent):
+static func is_keyboardmouse_input(event: InputEvent) -> bool:
     return event is InputEventKey or event is InputEventMouseButton
 
 
-static func is_gamepad_input(event: InputEvent):
+static func is_gamepad_input(event: InputEvent) -> bool:
     return event is InputEventJoypadButton
 
 
@@ -198,27 +198,27 @@ func _init(input_map):
         quads[action] = q
 
 
-func get_action_strength(action: String, exact: bool = false):
+func get_action_strength(action: String, exact: bool = false) -> float:
     return Input.get_action_strength(device_actions[action], exact)
 
 
-func is_action_just_pressed(action: String, exact: bool = false):
+func is_action_just_pressed(action: String, exact: bool = false) -> bool:
     return Input.is_action_just_pressed(device_actions[action], exact)
 
 
-func is_action_pressed(action: String, exact: bool = false):
+func is_action_pressed(action: String, exact: bool = false) -> bool:
     return Input.is_action_pressed(device_actions[action], exact)
 
 
-func is_action_just_released(action: String, exact: bool = false):
+func is_action_just_released(action: String, exact: bool = false) -> bool:
     return Input.is_action_just_released(device_actions[action], exact)
 
 
-func get_axis(pair: String):
+func get_axis(pair: String) -> float:
     var p = pairs[pair]
     return Input.get_axis(p[0], p[1])
 
 
-func get_vector(quad: String, deadzone: float = -1.0):
+func get_vector(quad: String, deadzone: float = -1.0) -> Vector2:
     var q = quads[quad]
     return Input.get_vector(q[0], q[1], q[2], q[3], deadzone)
