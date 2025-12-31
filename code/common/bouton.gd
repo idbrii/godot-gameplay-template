@@ -42,6 +42,8 @@ extends Object
 # And then create a new Bouton object for each player. To make a "press a
 # button" to connect, you can create it from an InputEvent:
 #
+#   var inputmap: Bouton
+#
 #   ## Setup a global input handler for a player spawn input, instantiate your
 #   player, and call this on them before add_child.
 #   func setup_input(event: InputEvent):
@@ -98,10 +100,16 @@ static func filter_for_input_device(input_map_template, event: InputEvent):
     return input_map
 
 
-func kbm_key_to_inputevent(key) -> InputEventKey:
-    var ev := InputEventKey.new()
-    ev.keycode = key
-    return ev
+func kbm_key_to_inputevent(key) -> InputEvent:
+    match key:
+        MOUSE_BUTTON_NONE, MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2:
+            var ev := InputEventMouseButton.new()
+            ev.button_index = key
+            return ev
+        _:
+            var ev := InputEventKey.new()
+            ev.keycode = key
+            return ev
 
 
 func gamepad_key_to_inputevent(data, device) -> InputEvent:
