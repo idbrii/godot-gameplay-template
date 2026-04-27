@@ -10,3 +10,8 @@ static func find_native_enum_label(
         if v == enum_value:
             return value_label
     return "unknown enum"
+
+
+
+static func CellNeighbor_as_string(neighbour):
+    return find_native_enum_label("TileSet", "CellNeighbor", neighbour)
