@@ -1,0 +1,7 @@
+[gd_resource type="AtlasTexture" load_steps=2 format=3 uid="uid://b8o1y7txebnoj"]
+
+[ext_resource type="Texture2D" uid="uid://dwiogsf4xajo3" path="res://art/kenney-interface-pack/interfacePack.tres" id="1_3dc46"]
+
+[resource]
+atlas = ExtResource("1_3dc46")
+region = Rect2(768, 1024, 128, 128)
