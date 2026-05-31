@@ -1,3 +1,7 @@
 # Ignore warnings that aren't likely to be bugs.
+#
+# Notes
+# - function-preload-variable-name: I use PascalCase for classes, not scene
+#     files. But I'm keeping this on so I do scene preloads at file scope.
 disable: [class-definitions-order, class-variable-name, no-elif-return]
 max-line-length: 200
