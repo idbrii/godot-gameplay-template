@@ -82,7 +82,7 @@ func _import(source_file: String, save_path: String, options: Dictionary,
 	var sprite_frames: SpriteFrames = SpriteFrames.new()
 	sprite_frames.remove_animation('default')
 
-	var texture = null
+	var texture: Texture2D = null
 	var image: Image
 	var image_texture: ImageTexture
 
@@ -103,7 +103,10 @@ func _import(source_file: String, save_path: String, options: Dictionary,
 			if not FileAccess.file_exists(image_path):
 				return ERR_FILE_NOT_FOUND
 
-			texture = ResourceLoader.load(image_path, 'CompressedTexture2D', ResourceLoader.CACHE_MODE_IGNORE)
+			texture = ResourceLoader.load(image_path, 'CompressedTexture2D', ResourceLoader.CACHE_MODE_IGNORE) as Texture2D
+
+			if not texture:
+				return ERR_FILE_CANT_OPEN
 
 			image = texture.get_image()
 			image.decompress()
