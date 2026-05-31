@@ -1,9 +1,8 @@
 extends HexMovement
 
-const CELL_NEIGHBOR_INVALID : int = -1
+const CELL_NEIGHBOR_INVALID: int = -1
 
 const Namer = preload("res://code/util/namer.gd")
-
 
 var INPUT_MAP := {
     "gamepad":
@@ -64,20 +63,19 @@ func vent_init(player: Node2D):
 
 
 # Map the input to a world-space position.
-func input_dir_to_dest(input_dir: Vector2):
+func input_dir_to_dest(input_dir: Vector2) -> Vector2:
     var neighbor = input_dir_to_neighbor_for_right_flat_hex(input_dir)
     if neighbor > CELL_NEIGHBOR_INVALID:
-        var current_cell : Vector2i = gridlayer.global_to_cell_pos(global_position)
+        var current_cell: Vector2i = gridlayer.global_to_cell_pos(global_position)
         var cell := gridlayer.get_neighbor_cell(current_cell, neighbor)
         return gridlayer.cell_to_global_pos(cell)
     return global_position
 
 
-
 func _matches_grid_angle(input_dir: Vector2, direction: Vector2) -> bool:
     # Divide circle of possible inputs into one segment for each side of our
     # grid shape.
-    var segment := TAU/6 * 0.5
+    var segment := TAU / 6 * 0.5
     var a = input_dir.angle_to(direction)
     return abs(a) < segment
 
@@ -109,7 +107,8 @@ func input_dir_to_neighbor_for_right_flat_hex(input_dir: Vector2):
             TileSet.CellNeighbor.CELL_NEIGHBOR_LEFT_SIDE,
             TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_LEFT_SIDE,
             TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_SIDE,
-    ])
+        ]
+    )
 
 
 ## For an overhead hexmap with flat top and bottom.
@@ -124,8 +123,8 @@ func input_dir_to_neighbor_for_top_flat_hex(input_dir: Vector2):
             TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_SIDE,
             TileSet.CellNeighbor.CELL_NEIGHBOR_TOP_RIGHT_SIDE,
             TileSet.CellNeighbor.CELL_NEIGHBOR_BOTTOM_RIGHT_SIDE,
-    ])
-
+        ]
+    )
 
 
 func tick(_dt: float, player: Node2D):
@@ -136,7 +135,7 @@ func tick(_dt: float, player: Node2D):
     # var iso_motion := motion.rotated(TAU * 1/10)
     var iso_motion := motion
     # Use a hefty deadzone since movement is discrete.
-    const DEADZONE_SQ = 0.3*0.3
+    const DEADZONE_SQ = 0.3 * 0.3
     var want_movement := iso_motion.length_squared() > DEADZONE_SQ
     $DestinationPointer.visible = want_movement
     $DestinationMarker.visible = want_movement
@@ -160,4 +159,3 @@ func tick(_dt: float, player: Node2D):
         apply_facing_direction(delta)
 
         move_async(player, dest, delta)
-
