@@ -1,3 +1,4 @@
+# TODO: Rename to GridMovement
 class_name HexMovement
 extends Node2D
 

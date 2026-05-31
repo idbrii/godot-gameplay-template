@@ -26,6 +26,8 @@ var INPUT_MAP := {
         {
             "interact": [KEY_SPACE],
             "exit": [KEY_ESCAPE],
+            "cycle_left": [KEY_Q],
+            "cycle_right": [KEY_E],
             "walk_left": [KEY_A, KEY_LEFT],
             "walk_right": [KEY_D, KEY_RIGHT],
             "walk_up": [KEY_W, KEY_UP],
