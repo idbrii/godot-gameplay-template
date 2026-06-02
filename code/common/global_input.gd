@@ -28,7 +28,7 @@ func _cheat_input(_event: InputEvent) -> bool:
         return true
 
     elif Input.is_action_just_pressed("cheat_teleport"):
-        var player = get_tree().get_nodes_in_group(Groups.PLAYER)[0]
+        var player = get_tree().get_nodes_in_group(Group.PLAYER)[0]
         if player:
             player.global_position = player.get_global_mouse_position()
             return true

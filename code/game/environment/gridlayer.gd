@@ -79,7 +79,7 @@ func get_cell_half_size() -> Vector2:
 ## Additionally applies the group_to_tile parameter from configure().
 func snap_to_grid():
     var layer := get_parent() as Node
-    var targets = get_tree().get_nodes_in_group("snap_to_grid")
+    var targets = get_tree().get_nodes_in_group(Group.SNAP_TO_GRID)
     for t in targets:
         if layer.is_ancestor_of(t):
             var cell_pos = global_to_cell_pos(t.global_position)
