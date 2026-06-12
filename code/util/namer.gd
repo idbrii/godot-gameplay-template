@@ -13,5 +13,6 @@ static func find_native_enum_label(
 
 
 
+# gdlint:ignore = function-name
 static func CellNeighbor_as_string(neighbour):
     return find_native_enum_label("TileSet", "CellNeighbor", neighbour)
