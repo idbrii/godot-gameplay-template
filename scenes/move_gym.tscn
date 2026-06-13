@@ -1,4 +1,4 @@
-[gd_scene load_steps=4 format=3 uid="uid://c7icb6k3ji63o"]
+[gd_scene format=3 uid="uid://c7icb6k3ji63o"]
 
 [ext_resource type="Script" uid="uid://cvuykgg6tl1wj" path="res://code/game/environment/gridlayer.gd" id="1_2mp2b"]
 [ext_resource type="Script" uid="uid://dvm8ql4nk3p66" path="res://code/common/basicmovement.gd" id="2_2mp2b"]
@@ -11,18 +11,18 @@ gravity = Vector3(0, 98, 0)
 scale_min = 20.0
 scale_max = 90.0
 
-[node name="MoveGym" type="Node2D"]
+[node name="MoveGym" type="Node2D" unique_id=490188948]
 
-[node name="Environment" type="Node2D" parent="."]
+[node name="Environment" type="Node2D" parent="." unique_id=1335292338]
 
-[node name="TileMapLayer" type="TileMapLayer" parent="Environment"]
+[node name="TileMapLayer" type="TileMapLayer" parent="Environment" unique_id=1997370678]
 script = ExtResource("1_2mp2b")
 
-[node name="Player" type="Sprite2D" parent="."]
+[node name="Player" type="Sprite2D" parent="." unique_id=587519313]
 script = ExtResource("2_2mp2b")
 
-[node name="GPUParticles2D" type="GPUParticles2D" parent="Player"]
+[node name="GPUParticles2D" type="GPUParticles2D" parent="Player" unique_id=993271865]
 position = Vector2(314, 231)
 process_material = SubResource("ParticleProcessMaterial_7tku2")
 
-[node name="DestinationPointer" type="Sprite2D" parent="Player"]
+[node name="DestinationPointer" type="Sprite2D" parent="Player" unique_id=1706145010]

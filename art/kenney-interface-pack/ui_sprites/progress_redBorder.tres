@@ -1,7 +1,8 @@
-[gd_resource type="AtlasTexture" load_steps=2 format=3 uid="uid://ci8uerk4ornv2"]
+[gd_resource type="AtlasTexture" format=3 uid="uid://ci8uerk4ornv2"]
 
 [ext_resource type="Texture2D" uid="uid://dwiogsf4xajo3" path="res://art/kenney-interface-pack/interfacePack.tres" id="1_eu1l3"]
 
 [resource]
 atlas = ExtResource("1_eu1l3")
 region = Rect2(1128, 975, 32, 68)
+filter_clip = true
