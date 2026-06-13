@@ -125,6 +125,9 @@ const CONFIG_FNS = [
     "config_StepWipe",
 ]
 
+# I like having this separation of the function (config) and the parameter
+# (SimpleFade), so ignore lint.
+# gdlint: disable=function-name
 
 # Config functions are pulled from the Common Transition Recipes
 # https://github.com/cashew-olddew/Universal-Transition-Shader?tab=readme-ov-file#common-transition-recipes
@@ -208,3 +211,5 @@ func config_StepWipe():
     set_shader_param("position", Vector2(0.5, 0.5))
     set_shader_param("grid_size", Vector2(5.0, 0.0))  #  or (0.0, 5.0)
     set_shader_param("progress_bias", Vector2(5.0, 0.0))  #  or (0.0, 5.0)
+
+# gdlint: enable=function-name

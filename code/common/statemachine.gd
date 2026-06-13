@@ -1,7 +1,7 @@
 class_name StateMachine
 extends Node
 
-const label_scene = preload("res://scenes/common/ui_statemachine_label.tscn")
+const label_scene = load("res://scenes/common/ui_statemachine_label.tscn")
 
 signal state_transition(new_state)  # passes the state table
 

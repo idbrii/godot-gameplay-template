@@ -102,6 +102,7 @@ static func filter_for_input_device(input_map_template, event: InputEvent):
 
 func kbm_key_to_inputevent(key) -> InputEvent:
     match key:
+        # gdlint:ignore = max-line-length
         MOUSE_BUTTON_NONE, MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE, MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT, MOUSE_BUTTON_XBUTTON1, MOUSE_BUTTON_XBUTTON2:
             var ev := InputEventMouseButton.new()
             ev.button_index = key
