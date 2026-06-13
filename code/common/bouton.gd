@@ -1,5 +1,5 @@
 class_name Bouton
-extends Object
+extends RefCounted
 
 ## A code-driven input wrapper that makes it easier to define mappings for
 ## multiple players.
