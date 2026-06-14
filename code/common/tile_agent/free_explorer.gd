@@ -48,14 +48,14 @@ var inputmap: Bouton
 
 ## Setup a global input handler for a player spawn input, instantiate your
 ## player, and call this on them before add_child.
-func setup_input(event: InputEvent):
-    inputmap = Bouton.new(Bouton.filter_for_input_device(INPUT_MAP, event))
+func setup_input(mapping: Dictionary):
+    inputmap = Bouton.new(mapping)
 
 
 func _ready() -> void:
     if not inputmap:
         printt("[Player] Creating fallback Bouton for player that consumes all inputs.", self)
-        inputmap = Bouton.new(INPUT_MAP)
+        setup_input(INPUT_MAP)
 
 
 func _physics_process(dt: float) -> void:

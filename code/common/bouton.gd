@@ -40,19 +40,36 @@ extends RefCounted
 #   }
 #
 # And then create a new Bouton object for each player. To make a "press a
-# button" to connect, you can create it from an InputEvent:
+# button" to connect, create it from an InputEvent:
+#
+#   ## Global input handler to trigger player spawn on input.
+#   class_name PlayerSpawner
+#
+#   var _active_inputs := {}
+#   func _unhandled_input(event: InputEvent):
+#       if event.is_action_pressed("spawn_player"):
+#           var mapping = Bouton.build_inputmap_for_device(INPUT_MAP, event, _active_inputs)
+#           if not mapping:
+#               # Already spawned.
+#               return
+#           var p = _spawn_player()
+#           p.setup_input(mapping)  # Must come before add_child if they setup default map in _ready.
+#           add_child(p)
+#           get_viewport().set_input_as_handled()
+#
+#
+#   ## Your player controller
+#   class_name Player
 #
 #   var inputmap: Bouton
 #
-#   ## Setup a global input handler for a player spawn input, instantiate your
-#   player, and call this on them before add_child.
-#   func setup_input(event: InputEvent):
-#       inputmap = Bouton.new(Bouton.filter_for_input_device(INPUT_MAP, event))
+#   func setup_input(mapping: Dictionary):
+#       inputmap = Bouton.new(mapping)
 #
 #   func _ready() -> void:
 #       if not inputmap:
 #           printt("[Player] Creating fallback Bouton for player that consumes all inputs.", self)
-#           inputmap = Bouton.new(INPUT_MAP)
+#           setup_input(INPUT_MAP)
 #
 #   func _process(dt):
 #       var move = inputmap.get_vector("move")
@@ -82,29 +99,35 @@ static func get_gamepad_device(event: InputEvent):
     return event.device
 
 
-static func filter_for_input_device(input_map_template, event: InputEvent):
+## Create an input map for a specific input based on its event. Ignores active
+## inputs. Useful for local multiplayer so each player owns a separate inputs
+## device and Bouton only reads their device.
+##
+## Single player games can just use
+static func build_inputmap_for_device(input_map_template, event: InputEvent, active_inputs: Dictionary):  # -> Dictionary|null
+    var device_handle
+    var is_keyboard = is_keyboardmouse_input(event)
+    var is_gamepad = is_gamepad_input(event)
+    if is_keyboard:
+        device_handle = "kbm"  # Type is Variant. Intended as an opaque handle.
+    elif is_gamepad:
+        device_handle = get_gamepad_device(event)
+    else:
+        # If hit, Bouton needs to add support for a new input device.
+        push_error("Why did we try to create Bouton with this event: %s" % event)
+        return null
+
+    if active_inputs.get(device_handle):
+        return null
+
     var input_map = input_map_template.duplicate(true)
-    if is_keyboardmouse_input(event):
+    if is_keyboard:
         input_map.erase("gamepad")
-        input_map.device_id = "kbm"
-    elif is_gamepad_input(event):
+    elif is_gamepad:
         input_map.erase("keyboard")
         input_map.gamepad.device = get_gamepad_device(event)
-        input_map.device_id = input_map.gamepad.device
-    else:
-        # To avoid this error, setup your global input to spawn on button press:
-        #   var _players := {}
-        #   func _unhandled_input(event: InputEvent):
-        #       if event.is_action_pressed("spawn_player"):
-        #           var inputmap = Bouton.filter_for_input_device(PlayerInputDef.INPUT_MAP, event)
-        #           if _players.get(inputmap.device_id):
-        #               # Already spawned.
-        #               return
-        #           var p = _spawn_player()
-        #           _players[inputmap.device_id] = p
-        #           p.setup_input(event)  # Must come before add_child if they setup default map in _ready.
-        #           add_child(p)
-        push_error("Why did we try to create Bouton with this event: %s" % event)
+    input_map.device_handle = device_handle
+    active_inputs[device_handle] = input_map
     return input_map
 
 
