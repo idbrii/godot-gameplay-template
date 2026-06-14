@@ -1,15 +1,8 @@
 [gd_scene format=3 uid="uid://c7icb6k3ji63o"]
 
 [ext_resource type="Script" uid="uid://cvuykgg6tl1wj" path="res://code/game/environment/gridlayer.gd" id="1_2mp2b"]
-[ext_resource type="Script" uid="uid://dvm8ql4nk3p66" path="res://code/common/basicmovement.gd" id="2_2mp2b"]
-
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_7tku2"]
-particle_flag_disable_z = true
-angular_velocity_min = -157.97
-angular_velocity_max = 139.75
-gravity = Vector3(0, 98, 0)
-scale_min = 20.0
-scale_max = 90.0
+[ext_resource type="PackedScene" uid="uid://j5qjsy1na0l6" path="res://scenes/player_basic.tscn" id="3_4vg4w"]
+[ext_resource type="Script" uid="uid://cupkotaoeiar5" path="res://code/common/playerspawner.gd" id="3_7t6mj"]
 
 [node name="MoveGym" type="Node2D" unique_id=490188948]
 
@@ -18,11 +11,6 @@ scale_max = 90.0
 [node name="TileMapLayer" type="TileMapLayer" parent="Environment" unique_id=1997370678]
 script = ExtResource("1_2mp2b")
 
-[node name="Player" type="Sprite2D" parent="." unique_id=587519313]
-script = ExtResource("2_2mp2b")
-
-[node name="GPUParticles2D" type="GPUParticles2D" parent="Player" unique_id=993271865]
-position = Vector2(314, 231)
-process_material = SubResource("ParticleProcessMaterial_7tku2")
-
-[node name="DestinationPointer" type="Sprite2D" parent="Player" unique_id=1706145010]
+[node name="PlayerSpawnPoint" type="Node2D" parent="." unique_id=439287368]
+script = ExtResource("3_7t6mj")
+player_scene = ExtResource("3_4vg4w")

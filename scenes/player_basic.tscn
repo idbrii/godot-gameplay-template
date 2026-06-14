@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://j5qjsy1na0l6"]
+
+[ext_resource type="Script" uid="uid://dvm8ql4nk3p66" path="res://code/common/basicmovement.gd" id="1_7ylgk"]
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_7tku2"]
+particle_flag_disable_z = true
+angular_velocity_min = -157.97
+angular_velocity_max = 139.75
+gravity = Vector3(0, 98, 0)
+scale_min = 20.0
+scale_max = 90.0
+
+[node name="Player" type="Sprite2D" unique_id=764861030]
+script = ExtResource("1_7ylgk")
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="." unique_id=1936396763]
+position = Vector2(314, 231)
+process_material = SubResource("ParticleProcessMaterial_7tku2")
+
+[node name="DestinationPointer" type="Sprite2D" parent="." unique_id=381334195]
