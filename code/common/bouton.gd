@@ -86,16 +86,24 @@ static func filter_for_input_device(input_map_template, event: InputEvent):
     var input_map = input_map_template.duplicate(true)
     if is_keyboardmouse_input(event):
         input_map.erase("gamepad")
+        input_map.device_id = "kbm"
     elif is_gamepad_input(event):
         input_map.erase("keyboard")
         input_map.gamepad.device = get_gamepad_device(event)
+        input_map.device_id = input_map.gamepad.device
     else:
-        # To avoid this error, setup your global input to look like this:
-        #   func _input(event: InputEvent):
+        # To avoid this error, setup your global input to spawn on button press:
+        #   var _players := {}
+        #   func _unhandled_input(event: InputEvent):
         #       if event.is_action_pressed("spawn_player"):
+        #           var inputmap = Bouton.filter_for_input_device(PlayerInputDef.INPUT_MAP, event)
+        #           if _players.get(inputmap.device_id):
+        #               # Already spawned.
+        #               return
         #           var p = _spawn_player()
-        #           p.setup_input(Bouton.new(Bouton.filter_for_input_device(event)))
-        #           _spawnpoint.add_child(p)
+        #           _players[inputmap.device_id] = p
+        #           p.setup_input(event)  # Must come before add_child if they setup default map in _ready.
+        #           add_child(p)
         push_error("Why did we try to create Bouton with this event: %s" % event)
     return input_map
 
