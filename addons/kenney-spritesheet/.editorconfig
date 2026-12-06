@@ -1,0 +1,5 @@
+# This plugin uses 4 space indents for gdscript.
+[*.gd]
+indent_size = 4
+indent_style = space
+
