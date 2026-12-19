@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://bkjewgcvog71c"]
+
+[ext_resource type="Texture2D" uid="uid://b8trk0of1ijul" path="res://art/kenney-input-prompts/nintendo-switch-2_sheet_double.png" id="1_26fgr"]
+
+[resource]
+atlas = ExtResource("1_26fgr")
+region = Rect2(896, 1024, 128, 128)
+filter_clip = true

@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://bvf1l2khpd3i7"]
+
+[ext_resource type="Texture2D" uid="uid://bgq4a4gwpt8w5" path="res://art/kenney-input-prompts/keyboard-mouse_sheet_double.png" id="1_d5f52"]
+
+[resource]
+atlas = ExtResource("1_d5f52")
+region = Rect2(512, 1920, 128, 128)
+filter_clip = true

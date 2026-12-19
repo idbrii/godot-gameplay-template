@@ -1,0 +1,8 @@
+[gd_resource type="AtlasTexture" format=3 uid="uid://c4ja1ejx8uj3i"]
+
+[ext_resource type="Texture2D" uid="uid://dnibig27vjevo" path="res://art/kenney-input-prompts/xbox-series_sheet_double.png" id="1_x3x22"]
+
+[resource]
+atlas = ExtResource("1_x3x22")
+region = Rect2(896, 0, 128, 128)
+filter_clip = true
