@@ -1,6 +1,6 @@
-[gd_resource type="StyleBoxTexture" load_steps=2 format=3 uid="uid://dq3hgqq8irjvx"]
+[gd_resource type="StyleBoxTexture" format=3 uid="uid://dq3hgqq8irjvx"]
 
-[ext_resource type="Texture2D" uid="uid://b0jpindhixqk" path="res://art/kenney-interface-pack/ui_sprites/minimapMap_blank.tres" id="1_3qv42"]
+[ext_resource type="Texture2D" uid="uid://cbqsh56eo52xg" path="res://art/kenney-interface-pack/ui_sprites/minimapMap_blank.tres" id="1_3qv42"]
 
 [resource]
 texture = ExtResource("1_3qv42")
